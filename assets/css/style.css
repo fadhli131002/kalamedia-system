@@ -14325,3 +14325,52 @@ html.theme-transitioning .fin-chart-card {
 /* Ensure compact theme toggle never gets squeezed by global button padding */
 .theme-toggle-compact { padding: 0 !important; color: #334155; border-color: #CBD5E1; }
 .theme-toggle-compact svg { width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px; flex-shrink: 0 !important; }
+
+/* Topbar compact refresh icon button (beside theme toggle, ideal for Desktop PWA) */
+.topbar-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 100%);
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.06), inset 0 1px 1px #FFFFFF;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.topbar-refresh-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 17px;
+  min-height: 17px;
+  flex-shrink: 0 !important;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.topbar-refresh-btn:hover {
+  color: #111827;
+  border-color: #38BDF8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(56, 189, 248, 0.2), inset 0 1px 1px #FFFFFF;
+}
+.topbar-refresh-btn:active { transform: scale(0.95); }
+.topbar-refresh-btn.is-spinning svg { transform: rotate(360deg); }
+html[data-theme="dark"] .topbar-refresh-btn,
+body.dark-mode .topbar-refresh-btn {
+  background: linear-gradient(180deg, #181C29 0%, #12151F 100%) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #94A3B8 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08) !important;
+}
+html[data-theme="dark"] .topbar-refresh-btn:hover,
+body.dark-mode .topbar-refresh-btn:hover {
+  background: linear-gradient(180deg, #1E2333 0%, #151824 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
+}

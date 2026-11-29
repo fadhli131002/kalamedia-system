@@ -26,7 +26,7 @@ $svg = fn($d, $s = 18, $sw = 2) => '<svg width="' . $s . '" height="' . $s . '" 
             <div class="fin-range" id="fin-range">
               <button type="button" class="fin-field fin-range-btn" id="range-btn" title="Periode">
                 <?= $svg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 15) ?>
-                <span id="range-label">Bulan ini</span>
+                <span id="range-label">Semua waktu</span>
                 <?= $svg('<polyline points="6 9 12 15 18 9"/>', 13, 2.4) ?>
               </button>
               <div class="fin-range-pop" id="range-pop"></div>
@@ -143,18 +143,18 @@ $svg = fn($d, $s = 18, $sw = 2) => '<svg width="' . $s . '" height="' . $s . '" 
               <div><label class="fin-label" for="f-desc">Keterangan</label><textarea id="f-desc" class="fin-input" maxlength="250" placeholder="Catatan singkat"></textarea></div>
 
               <!-- Kopra transfer -->
-              <div class="fin-opt" id="opt-kopra">
-                <div class="fin-opt-head" data-toggle="opt-kopra"><span>Transfer Kopra<small>OUR / BEN &amp; biaya transfer</small></span><span class="fin-switch"></span></div>
-                <div class="fin-opt-body"><div class="fin-opt-inner"><div class="fin-opt-pad">
-                  <div class="fin-dir" id="f-charge" style="grid-template-columns:1fr 1fr">
-                    <button type="button" class="out active" data-v="OUR">OUR</button>
-                    <button type="button" class="out" data-v="BEN">BEN</button>
-                  </div>
-                  <div><label class="fin-label" for="f-fee">Biaya transfer</label>
-                    <div class="fin-amount-wrap"><span style="font-size:12px">Rp</span><input type="text" inputmode="numeric" id="f-fee" class="fin-input" placeholder="0" style="height:42px;font-size:15px;padding-left:36px"></div>
-                  </div>
-                  <div class="fin-hint" id="kopra-hint"></div>
-                </div></div></div>
+              <div id="kopra-wrap">
+                <label class="fin-label" for="f-charge">Biaya transfer (Kopra) <span style="font-weight:500">(opsional)</span></label>
+                <select id="f-charge" class="fin-input">
+                  <option value="">— Tanpa biaya transfer</option>
+                  <option value="OUR">OUR — Ditanggung pengirim</option>
+                  <option value="BEN">BEN — Ditanggung penerima</option>
+                </select>
+                <div id="kopra-fields" style="display:none;margin-top:10px">
+                  <label class="fin-label" for="f-fee">Nominal biaya transfer</label>
+                  <div class="fin-amount-wrap"><span style="font-size:12px">Rp</span><input type="text" inputmode="numeric" id="f-fee" class="fin-input" placeholder="0" style="height:42px;font-size:15px;padding-left:36px"></div>
+                  <div class="fin-hint" id="kopra-hint" style="margin-top:8px"></div>
+                </div>
               </div>
 
               <!-- Tax -->
@@ -235,5 +235,5 @@ $svg = fn($d, $s = 18, $sw = 2) => '<svg width="' . $s . '" height="' . $s . '" 
           </div>
 
 <script>window.FIN_CFG = <?= json_encode($finCfg, JSON_UNESCAPED_UNICODE) ?>;</script>
-<script src="assets/js/finance.js?v=6"></script>
+<script src="assets/js/finance.js?v=9"></script>
 <?php require BASE_PATH . '/includes/finance_bottom.php'; ?>

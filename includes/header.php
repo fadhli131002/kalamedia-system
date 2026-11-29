@@ -28,6 +28,10 @@ $pageMeta = [
     'report-view' => ['name' => 'Presentasi Laporan', 'parent' => 'Laporan'],
     'content-calendar' => ['name' => 'Kalender Konten', 'parent' => 'Produksi'],
     'content-planner' => ['name' => 'Kalender Konten', 'parent' => 'Produksi'],
+    'finance' => ['name' => 'Cashflow', 'parent' => 'Finance'],
+    'cashflow' => ['name' => 'Cashflow', 'parent' => 'Finance'],
+    'finance-spt' => ['name' => 'SPT Bulanan', 'parent' => 'Finance'],
+    'spt' => ['name' => 'SPT Bulanan', 'parent' => 'Finance'],
     'settings' => ['name' => 'Pengaturan Agensi', 'parent' => 'Sistem'],
 ];
 $currentPageInfo = $pageMeta[$currentPage] ?? ['name' => ucwords(str_replace('-', ' ', $currentPage)), 'parent' => 'Kalamedia'];
@@ -39,7 +43,20 @@ $isWorker = ($userRole === 'karyawan' || $userRole === 'freelancer');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261117-static-sidebar">
+<link rel="stylesheet" href="assets/css/style.css?v=<?= @filemtime(BASE_PATH . '/assets/css/style.css') ?: '20261129' ?>">
+<script>
+  window.handleKalaRefresh = function(btn) {
+    if (btn) btn.classList.add('is-spinning');
+    var reloadNow = function() { window.location.reload(); };
+    if ('caches' in window) {
+      caches.keys().then(function(keys) {
+        return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+      }).finally(function() { setTimeout(reloadNow, 160); });
+    } else {
+      setTimeout(reloadNow, 160);
+    }
+  };
+</script>
 <script>
   (function() {
     var vp = document.querySelector('meta[name="viewport"]');
@@ -86,6 +103,9 @@ $isWorker = ($userRole === 'karyawan' || $userRole === 'freelancer');
     <button type="button" class="theme-toggle-compact" onclick="toggleTheme()" aria-label="Toggle Mode Nebula/Terang" title="Beralih Tema (Dark/Light)">
       <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
       <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5A8.5 8.5 0 1 0 20.5 14.5 7.2 7.2 0 0 1 14.5 3.5z"></path><path d="M18.5 3.5v3.2m-1.6-1.6h3.2" stroke-width="2"></path><path d="M21 8.5v2.2m-1.1-1.1h2.2" stroke-width="1.8"></path></svg>
+    </button>
+    <button type="button" class="topbar-refresh-btn" onclick="handleKalaRefresh(this)" aria-label="Muat Ulang" title="Muat Ulang">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
     </button>
     <span class="badge-role-pill">
       <?= $userRole === 'freelancer' ? 'Freelancer' : 'Staff' ?>
@@ -141,6 +161,9 @@ $isWorker = ($userRole === 'karyawan' || $userRole === 'freelancer');
       <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
       <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5A8.5 8.5 0 1 0 20.5 14.5 7.2 7.2 0 0 1 14.5 3.5z"></path><path d="M18.5 3.5v3.2m-1.6-1.6h3.2" stroke-width="2"></path><path d="M21 8.5v2.2m-1.1-1.1h2.2" stroke-width="1.8"></path></svg>
     </button>
+    <button type="button" class="topbar-refresh-btn" onclick="handleKalaRefresh(this)" aria-label="Muat Ulang" title="Muat Ulang">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    </button>
     <span class="badge-role-executive kala-exec-badge-top">
       Executive
     </span>
@@ -190,6 +213,9 @@ $isWorker = ($userRole === 'karyawan' || $userRole === 'freelancer');
     <button type="button" class="theme-toggle-compact" onclick="toggleTheme()" aria-label="Toggle Mode Nebula/Terang" title="Beralih Tema (Dark/Light)">
       <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
       <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5A8.5 8.5 0 1 0 20.5 14.5 7.2 7.2 0 0 1 14.5 3.5z"></path><path d="M18.5 3.5v3.2m-1.6-1.6h3.2" stroke-width="2"></path><path d="M21 8.5v2.2m-1.1-1.1h2.2" stroke-width="1.8"></path></svg>
+    </button>
+    <button type="button" class="topbar-refresh-btn" onclick="handleKalaRefresh(this)" aria-label="Muat Ulang" title="Muat Ulang">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
     </button>
     <?php if ($userRole === 'admin' && !$isClientUser): ?>
       <button class="btn btn-primary btn-sm btn-create-invoice" onclick="openModal('modal-create-invoice')">

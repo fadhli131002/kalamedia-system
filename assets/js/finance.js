@@ -62,7 +62,7 @@
   const state = {
     accounts: [],
     view: 'list',
-    f: { account_id: 0, preset: 'this_month', from: '', to: '', client_id: 0, category: '', direction: '' },
+    f: { account_id: 0, preset: 'all', from: '', to: '', client_id: 0, category: '', direction: '' },
     data: null,
     newId: 0,
     dir: 'out',
@@ -89,13 +89,13 @@
   }
 
   /* ---------- date range picker ---------- */
-  const PRESETS = [['custom', 'Kustom'], ['today', 'Hari ini'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['this_month', 'Bulan ini'], ['last_month', 'Bulan lalu'], ['3m', '3 bulan terakhir'], ['6m', '6 bulan terakhir'], ['year', 'Tahun ini'], ['all', 'Semua waktu']];
+  const PRESETS = [['all', 'Semua waktu'], ['custom', 'Kustom'], ['today', 'Hari ini'], ['7d', '7 hari terakhir'], ['30d', '30 hari terakhir'], ['this_month', 'Bulan ini'], ['last_month', 'Bulan lalu'], ['3m', '3 bulan terakhir'], ['6m', '6 bulan terakhir'], ['year', 'Tahun ini']];
   const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const DOW = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'];
   const longDate = (s) => { if (!s) return '—'; const [y, m, d] = s.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; };
   const shortDate = (s) => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + MONTHS[m - 1].slice(0, 3) + ' ' + y; };
   const viewOf = (s) => { const d = s ? s.split('-').map(Number) : null; const n = new Date(); return { y: d ? d[0] : n.getFullYear(), m: d ? d[1] - 1 : n.getMonth() }; };
-  const R = { from: '', to: '', preset: 'this_month', vf: null, open: false, step: 0, drag: null, swipe: null, lastShift: 0 };
+  const R = { from: '', to: '', preset: 'all', vf: null, open: false, step: 0, drag: null, swipe: null, lastShift: 0 };
   const monthKey = (v) => v.y * 12 + v.m;
   const shiftView = (v, d) => { const k = monthKey(v) + d; return { y: Math.floor(k / 12), m: ((k % 12) + 12) % 12 }; };
   const todayStr = ymd(new Date());
@@ -729,20 +729,28 @@
     state.dir = d;
     $$('#f-dir button').forEach((b) => b.classList.toggle('active', b.dataset.v === d));
     renderCats();
-    const kop = $('#opt-kopra');
+    const kop = $('#kopra-wrap');
     kop.style.display = d === 'out' ? '' : 'none';
-    if (d !== 'out') kop.classList.remove('on');
+    if (d !== 'out') { $('#f-charge').value = ''; }
+    syncKopraVisibility();
     updateHints();
+  }
+
+  function syncKopraVisibility() {
+    const ch = $('#f-charge').value;
+    $('#kopra-fields').style.display = (state.dir === 'out' && (ch === 'OUR' || ch === 'BEN')) ? '' : 'none';
   }
 
   function setOpt(id, on) { $('#' + id).classList.toggle('on', !!on); updateHints(); }
 
   function updateHints() {
     const amt = moneyVal($('#f-amount')), fee = moneyVal($('#f-fee'));
-    const ch = ($('#f-charge button.active') || {}).dataset ? $('#f-charge button.active').dataset.v : 'OUR';
-    $('#kopra-hint').innerHTML = ch === 'OUR'
-      ? `Total debit <b>${rp(amt + fee)}</b> · biaya dicatat sebagai baris terpisah`
-      : `Penerima menerima <b>${rp(Math.max(0, amt - fee))}</b> · biaya ditanggung penerima`;
+    const ch = $('#f-charge').value;
+    if (ch === 'OUR' || ch === 'BEN') {
+      $('#kopra-hint').innerHTML = ch === 'OUR'
+        ? `Total debit <b>${rp(amt + fee)}</b> · biaya dicatat sebagai baris terpisah`
+        : `Penerima menerima <b>${rp(Math.max(0, amt - fee))}</b> · biaya ditanggung penerima`;
+    }
     const tt = CFG.taxTypes[$('#f-taxtype').value] || { rate: 0 };
     const rate = parseFloat(($('#f-taxrate').value || '').replace(',', '.'));
     const r = isNaN(rate) ? tt.rate : rate;
@@ -786,8 +794,9 @@
     $('#f-id') && ($('#f-id').value = '');
     state.cat = ''; state.file = null; state.existingReceipt = ''; state.removeReceipt = false;
     $('#f-taxrate').value = '';
-    ['opt-kopra', 'opt-tax'].forEach((id) => $('#' + id).classList.remove('on'));
-    $$('#f-charge button').forEach((b) => b.classList.toggle('active', b.dataset.v === 'OUR'));
+    $('#f-charge').value = '';
+    $('#opt-tax').classList.remove('on');
+    syncKopraVisibility();
     setFile(null);
   }
 
@@ -819,9 +828,9 @@
     $('#f-cat').value = state.cat;
     setDir(t.direction === 'in' ? 'in' : 'out');
     if (t.charge_type) {
-      setOpt('opt-kopra', true);
-      $$('#f-charge button').forEach((b) => b.classList.toggle('active', b.dataset.v === t.charge_type));
+      $('#f-charge').value = t.charge_type;
       setMoney($('#f-fee'), Number(t.fee_amount));
+      syncKopraVisibility();
     }
     if (t.tax_type) {
       setOpt('opt-tax', true);
@@ -847,8 +856,9 @@
     fd.append('category', ($('#f-cat').value || '').trim());
     fd.append('client_id', $('#f-client').value);
     fd.append('description', $('#f-desc').value.trim());
-    if (state.dir === 'out' && $('#opt-kopra').classList.contains('on')) {
-      fd.append('charge_type', $('#f-charge button.active').dataset.v);
+    const ch = $('#f-charge').value;
+    if (state.dir === 'out' && (ch === 'OUR' || ch === 'BEN')) {
+      fd.append('charge_type', ch);
       fd.append('fee_amount', moneyVal($('#f-fee')));
     }
     if ($('#opt-tax').classList.contains('on')) {
@@ -898,11 +908,17 @@
       $('#f-cat').value = state.cat;
       renderCats();
     });
-    $('#f-charge').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      $$('#f-charge button').forEach((x) => x.classList.toggle('active', x === b)); updateHints();
+    $('#f-charge').addEventListener('change', () => {
+      syncKopraVisibility();
+      updateHints();
+      if ($('#f-charge').value) setTimeout(() => $('#f-fee').focus(), 40);
     });
-    $$('[data-toggle]').forEach((h) => h.addEventListener('click', () => { const el = $('#' + h.dataset.toggle); el.classList.toggle('on'); updateHints(); }));
+    $$('[data-toggle]').forEach((h) => h.addEventListener('click', () => {
+      const el = $('#' + h.dataset.toggle);
+      const on = el.classList.toggle('on');
+      updateHints();
+      if (on) setTimeout(() => el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' }), 200);
+    }));
     bindMoney($('#f-amount')); bindMoney($('#f-fee')); bindMoney($('#a-open'));
     ['#f-amount', '#f-fee', '#f-taxrate'].forEach((s) => $(s).addEventListener('input', updateHints));
     $('#f-taxtype').addEventListener('change', () => { $('#f-taxrate').value = ''; $('#f-taxrate').placeholder = String(CFG.taxTypes[$('#f-taxtype').value].rate).replace('.', ','); updateHints(); });
@@ -1022,8 +1038,6 @@
 
   /* ---------- init ---------- */
   async function init() {
-    const r = presetRange('this_month');
-    state.f.from = r[0]; state.f.to = r[1];
     bindFilters(); bindRange(); bindChart(); bindForm(); bindAccounts();
     await refreshAccounts();
     syncFilterInputs();

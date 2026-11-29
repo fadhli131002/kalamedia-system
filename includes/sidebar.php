@@ -191,6 +191,42 @@ $badgeLabel = $sidebarBadge;
       </a>
 
       <?php if ($isOwner || $isAdmin): ?>
+        <!-- 5. Finance -->
+        <?php $finGroupActive = in_array($currentPage, ['finance', 'cashflow', 'finance-spt', 'spt']); ?>
+        <div class="nav-group<?= $finGroupActive ? ' open' : '' ?>" id="nav-group-finance" data-active="<?= $finGroupActive ? '1' : '0' ?>">
+        <button type="button" class="nav-section-title nav-group-toggle" aria-expanded="<?= $finGroupActive ? 'true' : 'false' ?>">
+          <span>Finance</span>
+          <svg class="nav-group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="nav-group-body"><div class="nav-group-inner">
+        <a href="<?= url('finance?_slot=internal') ?>" class="nav-link sidebar-link sidebar-menu-item <?= in_array($currentPage, ['finance', 'cashflow']) ? 'active' : '' ?>">
+          <span class="nav-icon-wrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+          <span class="nav-label-text">Cashflow</span>
+        </a>
+        <a href="<?= url('finance-spt?_slot=internal') ?>" class="nav-link sidebar-link sidebar-menu-item <?= in_array($currentPage, ['finance-spt', 'spt']) ? 'active' : '' ?>">
+          <span class="nav-icon-wrap"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="12" y2="11"/></svg></span>
+          <span class="nav-label-text">SPT Bulanan</span>
+        </a>
+        </div></div>
+        </div>
+        <script>
+          (function () {
+            var g = document.getElementById('nav-group-finance');
+            if (!g) return;
+            var btn = g.querySelector('.nav-group-toggle');
+            var saved = null;
+            try { saved = localStorage.getItem('nav_finance_open'); } catch (e) {}
+            if (g.dataset.active !== '1' && saved === '1') { g.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+            btn.addEventListener('click', function () {
+              var open = g.classList.toggle('open');
+              btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+              try { localStorage.setItem('nav_finance_open', open ? '1' : '0'); } catch (e) {}
+            });
+          })();
+        </script>
+      <?php endif; ?>
+
+      <?php if ($isOwner || $isAdmin): ?>
         <div class="nav-section-title">Sistem</div>
         <a href="<?= url('settings?_slot=internal') ?>" class="nav-link sidebar-link sidebar-menu-item <?= $currentPage === 'settings' ? 'active' : '' ?>">
           <span class="nav-icon-wrap"><?= renderItshoverIcon('settings', 24) ?></span>

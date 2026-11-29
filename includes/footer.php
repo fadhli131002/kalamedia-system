@@ -14,7 +14,7 @@
   $page = $GLOBALS['currentPage'] ?? '';
   $needsChart = in_array($page, ['owner-dashboard', 'admin-dashboard', 'reports', 'report-deck', '']);
   $needsInvoice = in_array($page, ['invoices', 'invoice-view', 'owner-dashboard', 'admin-dashboard', 'clients']);
-  $needsPdf = in_array($page, ['invoice-view', 'salary-view', 'voucher-view', 'ads-voucher-view', 'reports', 'report-deck']);
+  $needsPdf = in_array($page, ['invoice-view', 'salary-view', 'voucher-view', 'ads-voucher-view', 'reports', 'report-deck', 'finance', 'cashflow', 'finance-spt', 'spt']);
   ?>
 
   <script>
@@ -33,7 +33,7 @@
   <?php endif; ?>
 
   <?php if ($needsPdf): ?>
-    <script src="assets/js/html2pdf.bundle.min.js"></script>
+    <script src="assets/js/html2pdf.bundle.min.js?v=0.10.1"></script>
   <?php endif; ?>
 
   <!-- Core App JS -->

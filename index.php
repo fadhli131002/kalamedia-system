@@ -141,6 +141,18 @@ switch ($route) {
         require_once __DIR__ . '/views/expenses.php';
         break;
 
+    case 'finance':
+    case 'cashflow':
+        require_admin();
+        require_once __DIR__ . '/views/finance.php';
+        break;
+
+    case 'finance-spt':
+    case 'spt':
+        require_admin();
+        require_once __DIR__ . '/views/finance_spt.php';
+        break;
+
     case 'payroll':
     case 'salaries':
         require_admin();

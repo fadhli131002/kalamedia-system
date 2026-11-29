@@ -80,10 +80,10 @@ class Database {
             }
 
             // High Performance: Only run migrations if lock file does not exist (0ms overhead on requests)
-            $lockFile = BASE_PATH . '/database/.schema_v21.lock';
+            $lockFile = BASE_PATH . '/database/.schema_v22.lock';
             if (!file_exists($lockFile)) {
                 self::runMigrations(self::$instance, self::$driver);
-                @file_put_contents($lockFile, "Schema v21 initialized at " . date('Y-m-d H:i:s'));
+                @file_put_contents($lockFile, "Schema v22 initialized at " . date('Y-m-d H:i:s'));
             }
 
             // Ensure core system accounts (Owner & Admin) always exist
@@ -222,6 +222,39 @@ class Database {
                 receipt_file VARCHAR(255) DEFAULT NULL,
                 notes TEXT DEFAULT NULL,
                 recorded_by INT DEFAULT NULL,
+                is_deleted INT DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS fin_accounts (
+                id {$pkDef},
+                name VARCHAR(120) NOT NULL,
+                type VARCHAR(20) NOT NULL DEFAULT 'bank',
+                account_info VARCHAR(255) DEFAULT NULL,
+                opening_balance DECIMAL(15,2) NOT NULL DEFAULT 0,
+                is_ads INT DEFAULT 0,
+                is_default INT DEFAULT 0,
+                is_deleted INT DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS fin_transactions (
+                id {$pkDef},
+                account_id INT NOT NULL,
+                parent_id INT DEFAULT NULL,
+                txn_date DATE NOT NULL,
+                direction VARCHAR(5) NOT NULL DEFAULT 'out',
+                amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+                category VARCHAR(80) DEFAULT NULL,
+                client_id INT DEFAULT NULL,
+                description VARCHAR(255) DEFAULT NULL,
+                receipt_file VARCHAR(255) DEFAULT NULL,
+                charge_type VARCHAR(5) DEFAULT NULL,
+                fee_amount DECIMAL(15,2) DEFAULT 0,
+                tax_type VARCHAR(20) DEFAULT NULL,
+                tax_rate DECIMAL(6,2) DEFAULT 0,
+                tax_amount DECIMAL(15,2) DEFAULT 0,
+                created_by INT DEFAULT NULL,
                 is_deleted INT DEFAULT 0,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             );

@@ -42,7 +42,7 @@ if (!in_array($copilotCurrentRole, ['owner', 'admin'], true)) {
     position: fixed;
     right: 24px;
     bottom: 24px;
-    z-index: 1045;
+    z-index: 80;
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -55,7 +55,13 @@ if (!in_array($copilotCurrentRole, ['owner', 'admin'], true)) {
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.55);
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.18s ease, visibility 0.18s ease;
+}
+body:has(.modal-overlay.show, .modal-overlay.active, .fin-drawer.open, .fin-dialog.open, .fin-range-pop.open, .fin-exp-pop.open) .kala-copilot-fab {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(10px) scale(0.95) !important;
 }
 .kala-copilot-fab:hover {
     transform: translateY(-2px) scale(1.02);

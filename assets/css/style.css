@@ -12201,6 +12201,12 @@ html[data-theme="dark"] .invoice-actions-bar .btn-action-back:hover {
 
 }
 
+.theme-toggle-compact svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+}
+
 .theme-toggle-compact .icon-sun {
 
   display: none;
@@ -12237,18 +12243,15 @@ html[data-theme="dark"] .theme-toggle-compact:hover {
 
 }
 
-html[data-theme="dark"] .theme-toggle-compact .icon-sun {
-
+html[data-theme="dark"] .theme-toggle-compact .icon-sun,
+body.dark-mode .theme-toggle-compact .icon-sun {
   display: block !important;
-
   color: #FBBF24 !important;
-
 }
 
-html[data-theme="dark"] .theme-toggle-compact .icon-moon {
-
+html[data-theme="dark"] .theme-toggle-compact .icon-moon,
+body.dark-mode .theme-toggle-compact .icon-moon {
   display: none !important;
-
 }
 
 
@@ -14203,13 +14206,26 @@ body.dark-mode .theme-switch-pill {
   color: #94A3B8 !important;
 }
 
+.sidebar-theme-toggle {
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grab !important;
+}
+.sidebar-theme-toggle.is-dragging {
+  cursor: grabbing !important;
+}
+.theme-switch-pill {
+  transition: background 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease !important;
+}
 .theme-switch-knob {
   width: 32px !important;
   height: 32px !important;
   border-radius: 50% !important;
   position: absolute !important;
   top: 3px !important;
-  left: 4px !important;
+  left: calc(0% + 4px) !important;
+  transform: scale(1) !important;
   background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 70%, #E3E7EE 100%) !important;
   display: flex !important;
   align-items: center !important;
@@ -14219,29 +14235,93 @@ body.dark-mode .theme-switch-pill {
   border: 1px solid rgba(0, 0, 0, 0.06) !important;
   pointer-events: none !important;
   z-index: 2 !important;
+  transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease, box-shadow 0.25s ease !important;
+  will-change: left, transform;
 }
 
 html[data-theme="dark"] .theme-switch-knob,
 body.dark-mode .theme-switch-knob {
   left: calc(100% - 36px) !important;
+  transform: scale(1) !important;
+}
+
+.sidebar-theme-toggle.is-dragging .theme-switch-knob {
+  left: var(--drag-x, 4px) !important;
+  transform: scale(1.06) !important;
+  transition: transform 0.14s ease, box-shadow 0.15s ease !important;
+}
+
+.theme-switch-knob .knob-icon {
+  position: absolute !important;
+  display: block !important;
+  transition: opacity 0.26s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .theme-switch-knob .knob-icon-sun {
   display: block !important;
+  opacity: 1 !important;
+  transform: rotate(0deg) scale(1) !important;
   stroke: #EA580C !important;
 }
 
 .theme-switch-knob .knob-icon-moon {
-  display: none !important;
+  display: block !important;
+  opacity: 0 !important;
+  transform: rotate(-45deg) scale(0.65) !important;
+  stroke: #4B5563 !important;
 }
 
 html[data-theme="dark"] .theme-switch-knob .knob-icon-sun,
 body.dark-mode .theme-switch-knob .knob-icon-sun {
-  display: none !important;
+  display: block !important;
+  opacity: 0 !important;
+  transform: rotate(45deg) scale(0.65) !important;
 }
 
 html[data-theme="dark"] .theme-switch-knob .knob-icon-moon,
 body.dark-mode .theme-switch-knob .knob-icon-moon {
   display: block !important;
+  opacity: 1 !important;
+  transform: rotate(0deg) scale(1) !important;
   stroke: #4B5563 !important;
 }
+
+.sidebar-theme-toggle.is-dragging .theme-switch-knob .knob-icon {
+  transition: none !important;
+}
+.sidebar-theme-toggle.is-dragging .theme-switch-knob .knob-icon-sun {
+  opacity: calc(1 - var(--drag-p, 0)) !important;
+  transform: rotate(calc(var(--drag-p, 0) * 45deg)) scale(calc(1 - var(--drag-p, 0) * 0.3)) !important;
+}
+.sidebar-theme-toggle.is-dragging .theme-switch-knob .knob-icon-moon {
+  opacity: var(--drag-p, 0) !important;
+  transform: rotate(calc((1 - var(--drag-p, 0)) * -45deg)) scale(calc(0.7 + var(--drag-p, 0) * 0.3)) !important;
+}
+
+html.theme-transitioning body,
+html.theme-transitioning .sidebar,
+html.theme-transitioning .topbar,
+html.theme-transitioning .main-wrapper,
+html.theme-transitioning .card,
+html.theme-transitioning .fin-card,
+html.theme-transitioning .fin-kpi,
+html.theme-transitioning .fin-chart-card {
+  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.22s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-knob, .theme-switch-pill, .theme-switch-knob .knob-icon { transition: none !important; }
+}
+
+/* Collapsible sidebar group (Finance) */
+.nav-group-toggle { width: 100%; display: flex; align-items: center; justify-content: space-between; background: transparent; border: 0; cursor: pointer; font-family: inherit; text-align: left; transition: color .2s; }
+.nav-group-toggle:hover { color: var(--text-primary); }
+.nav-group-chevron { transition: transform .25s cubic-bezier(.22,.8,.3,1); opacity: .7; }
+.nav-group.open .nav-group-chevron { transform: rotate(180deg); }
+.nav-group-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.22,.8,.3,1); }
+.nav-group.open .nav-group-body { grid-template-rows: 1fr; }
+.nav-group-inner { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .nav-group-body, .nav-group-chevron { transition: none; } }
+
+/* Ensure compact theme toggle never gets squeezed by global button padding */
+.theme-toggle-compact { padding: 0 !important; color: #334155; border-color: #CBD5E1; }
+.theme-toggle-compact svg { width: 18px !important; height: 18px !important; min-width: 18px; min-height: 18px; flex-shrink: 0 !important; }

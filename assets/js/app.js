@@ -1603,9 +1603,19 @@ window.togglePasswordVisibility = function(inputId, btn) {
     window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: theme } }));
   };
 
+  var _themeAnimTimer = null;
+  function animateThemeChange(next) {
+    document.documentElement.classList.add('theme-transitioning');
+    clearTimeout(_themeAnimTimer);
+    _themeAnimTimer = setTimeout(function() {
+      document.documentElement.classList.remove('theme-transitioning');
+    }, 340);
+    window.setTheme(next, true);
+  }
+
   window.selectThemeMode = function(theme) {
     var target = (theme === 'light') ? 'light' : 'dark';
-    window.setTheme(target, true);
+    animateThemeChange(target);
     if (typeof showToast === 'function') {
       showToast(target === 'dark' ? 'Mode Nebula Dark diaktifkan' : 'Mode Terang (Light Mode) diaktifkan', 'info');
     }
@@ -1613,20 +1623,84 @@ window.togglePasswordVisibility = function(inputId, btn) {
   };
 
   window.toggleTheme = function() {
+    if (window.__suppressNextThemeClick) {
+      window.__suppressNextThemeClick = false;
+      return window.getTheme();
+    }
     var current = window.getTheme();
     var next = current === 'dark' ? 'light' : 'dark';
-    window.setTheme(next, true);
+    animateThemeChange(next);
     if (typeof showToast === 'function') {
       showToast(next === 'dark' ? 'Mode Nebula Dark diaktifkan' : 'Mode Terang (Light Mode) diaktifkan', 'info');
     }
     return next;
   };
 
+  function initDraggableThemeSwitch() {
+    document.querySelectorAll('.sidebar-theme-toggle').forEach(function(btn) {
+      if (btn._dragBound) return;
+      btn._dragBound = true;
+      var drag = null;
+
+      btn.addEventListener('pointerdown', function(e) {
+        if (e.button > 0) return;
+        var pill = btn.querySelector('.theme-switch-pill');
+        var knob = btn.querySelector('.theme-switch-knob');
+        if (!pill || !knob) return;
+        var pRect = pill.getBoundingClientRect();
+        var kRect = knob.getBoundingClientRect();
+        var minX = 4;
+        var maxX = Math.max(minX, pRect.width - kRect.width - 4);
+        var isDark = window.getTheme() === 'dark';
+        var startLeft = isDark ? maxX : minX;
+        drag = { id: e.pointerId, startX: e.clientX, startLeft: startLeft, curLeft: startLeft, minX: minX, maxX: maxX, isDark: isDark, moved: false };
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      btn.addEventListener('pointermove', function(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.startX;
+        if (!drag.moved && Math.abs(dx) < 4) return;
+        drag.moved = true;
+        var x = Math.max(drag.minX, Math.min(drag.maxX, drag.startLeft + dx));
+        drag.curLeft = x;
+        var p = (x - drag.minX) / Math.max(1, drag.maxX - drag.minX);
+        btn.classList.add('is-dragging');
+        btn.style.setProperty('--drag-x', x + 'px');
+        btn.style.setProperty('--drag-p', p.toFixed(3));
+      });
+
+      function finish(e) {
+        if (!drag || (e && e.pointerId !== drag.id)) return;
+        var d = drag;
+        drag = null;
+        try { btn.releasePointerCapture(d.id); } catch (_) {}
+        if (!d.moved) return;
+        window.__suppressNextThemeClick = true;
+        setTimeout(function() { window.__suppressNextThemeClick = false; }, 250);
+        var p = (d.curLeft - d.minX) / Math.max(1, d.maxX - d.minX);
+        var threshold = d.isDark ? 0.72 : 0.28;
+        var next = p >= threshold ? 'dark' : 'light';
+        btn.classList.remove('is-dragging');
+        btn.style.removeProperty('--drag-x');
+        btn.style.removeProperty('--drag-p');
+        if (next !== window.getTheme()) {
+          window.selectThemeMode(next);
+        }
+      }
+
+      btn.addEventListener('pointerup', finish);
+      btn.addEventListener('pointercancel', finish);
+    });
+  }
+
   // Immediate execution & sync on DOMContentLoaded
   window.setTheme(window.getTheme(), false);
   document.addEventListener('DOMContentLoaded', function() {
     window.setTheme(window.getTheme(), false);
+    initDraggableThemeSwitch();
   });
+  initDraggableThemeSwitch();
 })();
 
 // Register PWA Service Worker for Portal Kala

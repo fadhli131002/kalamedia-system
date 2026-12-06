@@ -24,13 +24,13 @@ $finBrand = [
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=saas-linear-2.8">
-  <link rel="stylesheet" href="assets/css/finance.css?v=9">
+  <link rel="stylesheet" href="assets/css/finance.css?v=10">
   <?php render_tab_uid_script(); ?>
   <script>window.FIN_BRAND = <?= json_encode($finBrand, JSON_UNESCAPED_UNICODE) ?>;</script>
   <?php if ($finActive === 'cashflow'): ?>
   <script src="assets/js/chart.umd.min.js?v=4"></script>
   <?php endif; ?>
-  <script src="assets/js/finance_pdf.js?v=3"></script>
+  <script src="assets/js/finance_pdf.js?v=4"></script>
 </head>
 <body>
   <div class="app-container">

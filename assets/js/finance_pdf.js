@@ -61,6 +61,17 @@
     });
   }
 
+  async function waitImages(root) {
+    const imgs = Array.from(root.querySelectorAll('img'));
+    await Promise.all(imgs.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((res) => {
+        img.addEventListener('load', res, { once: true });
+        img.addEventListener('error', res, { once: true });
+      });
+    }));
+  }
+
   async function savePdf(innerHtml, filename) {
     toast('Menyiapkan dokumen PDF...', 'info');
     if (!(await ensureHtml2Pdf())) {
@@ -70,6 +81,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'fin-pdf-doc';
     wrap.innerHTML = innerHtml;
+    await waitImages(wrap);
 
     const opt = {
       margin: [10, 10, 12, 10],
@@ -344,6 +356,51 @@
     await savePdf(html, fname);
   }
 
+  /* ---------- 3. Batch Receipts Compiled into PDF ---------- */
+  async function exportReceiptsPdf(ctx) {
+    const data = ctx.data;
+    if (!data) return toast('Data belum siap', 'warning');
+    const items = (data.transactions || []).filter((r) => !!r.receipt_file).slice().reverse();
+    if (!items.length) return toast('Tidak ada bukti transaksi pada filter ini', 'warning');
+
+    const metas = [`Rekening: ${ctx.accountLabel || 'Semua rekening'}`];
+    if (ctx.categoryLabel) metas.push('Kategori: ' + ctx.categoryLabel);
+    const extras = [ctx.clientLabel, ctx.dirLabel].filter(Boolean);
+    if (extras.length) metas.push('Filter: ' + extras.join(' · '));
+    metas.push(`Total lampiran: ${items.length} bukti`);
+
+    const cards = items.map((r, idx) => {
+      const title = r.description || r.category || (r.direction === 'in' ? 'Pemasukan' : 'Pengeluaran');
+      const tags = [r.category, r.client_name, r.account_name].filter(Boolean).join(' · ');
+      const amtCls = r.direction === 'in' ? 'in' : 'out';
+      const amtTxt = (r.direction === 'in' ? '+' : '−') + rp(r.amount);
+      const isPdf = /\.pdf$/i.test(r.receipt_file);
+      const media = isPdf
+        ? `<div class="fin-pdf-rcpt-file">Lampiran dokumen PDF: <b>${esc(r.receipt_file)}</b><br><small>Gunakan unduh Bukti (.zip) untuk membuka file PDF asli</small></div>`
+        : `<img src="assets/uploads/receipts/${encodeURIComponent(r.receipt_file)}" alt="" class="fin-pdf-rcpt-img">`;
+
+      return `
+        <div class="fin-pdf-rcpt fin-pdf-avoid">
+          <div class="fin-pdf-rcpt-head">
+            <div>
+              <div class="fin-pdf-rcpt-title"><span class="fin-pdf-rcpt-num">#${idx + 1}</span> ${esc(title)}</div>
+              <div class="fin-pdf-rcpt-meta">${fmtDate(r.txn_date)}${tags ? ' &bull; ' + esc(tags) : ''}</div>
+            </div>
+            <div class="fin-pdf-rcpt-amt ${amtCls}">${amtTxt}</div>
+          </div>
+          <div class="fin-pdf-rcpt-body">${media}</div>
+        </div>`;
+    }).join('');
+
+    const html =
+      headerHtml('LAMPIRAN BUKTI TRANSAKSI', ctx.periodLabel || 'Semua Waktu', metas) +
+      `<div class="fin-pdf-rcpt-list">${cards}</div>` +
+      footerHtml('Lampiran Bukti Transaksi Cashflow');
+
+    const slug = (ctx.periodSlug || new Date().toISOString().slice(0, 10)).replace(/[^a-zA-Z0-9_-]/g, '_');
+    await savePdf(html, `Bukti_Transaksi_${slug}.pdf`);
+  }
+
   /* ---------- Shared Export Dropdown Binder ---------- */
   function bindExportMenu(wrapSelector, handlers) {
     const wrap = document.querySelector(wrapSelector);
@@ -368,5 +425,5 @@
     });
   }
 
-  window.FIN_PDF = { cashflow: exportCashflow, spt: exportSpt, bindMenu: bindExportMenu };
+  window.FIN_PDF = { cashflow: exportCashflow, spt: exportSpt, receipts: exportReceiptsPdf, bindMenu: bindExportMenu };
 })();

@@ -671,6 +671,19 @@
             toast(err.message || 'Gagal mengunduh bukti', 'danger');
           }
         },
+        'receipts-pdf': () => {
+          const accSel = $('#f-account-filter'), cliSel = $('#f-client-filter');
+          const catSlug = state.f.categories.length === 1 ? ('_' + state.f.categories[0].replace(/[^a-zA-Z0-9_-]+/g, '_')) : '';
+          window.FIN_PDF.receipts({
+            data: state.data,
+            periodLabel: rangeLabel(),
+            periodSlug: ((state.f.from && state.f.to) ? (state.f.from + '_' + state.f.to) : 'semua') + catSlug,
+            accountLabel: accSel && accSel.selectedOptions[0] ? accSel.selectedOptions[0].textContent : 'Semua rekening',
+            clientLabel: state.f.client_id ? (cliSel && cliSel.selectedOptions[0] ? cliSel.selectedOptions[0].textContent : '') : '',
+            categoryLabel: state.f.categories.length ? state.f.categories.join(', ') : '',
+            dirLabel: state.f.direction === 'in' ? 'Masuk saja' : state.f.direction === 'out' ? 'Keluar saja' : '',
+          });
+        },
         pdf: () => {
           const accSel = $('#f-account-filter'), cliSel = $('#f-client-filter');
           window.FIN_PDF.cashflow({

@@ -642,6 +642,35 @@
     if (window.FIN_PDF) {
       window.FIN_PDF.bindMenu('#fin-export', {
         csv: () => { window.location.href = API + '?action=export_csv&' + new URLSearchParams(queryParams()).toString(); },
+        receipts: async () => {
+          const rows = (state.data && state.data.transactions) || [];
+          if (!rows.some((r) => r.receipt_file)) {
+            return toast('Tidak ada bukti transaksi pada filter ini', 'warning');
+          }
+          toast('Menyiapkan arsip bukti (.zip)...', 'info');
+          try {
+            const res = await fetch(API + '?action=export_receipts&' + new URLSearchParams(queryParams()).toString());
+            const ct = res.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
+              const j = await res.json();
+              return toast(j.message || 'Gagal mengunduh bukti', 'warning');
+            }
+            if (!res.ok) throw new Error('Gagal mengunduh arsip');
+            const blob = await res.blob();
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const catSlug = state.f.categories.length === 1 ? ('_' + state.f.categories[0].replace(/[^a-zA-Z0-9_-]+/g, '_')) : '';
+            a.href = url;
+            a.download = `bukti_transaksi${catSlug}_${ymd(new Date())}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast('Arsip bukti berhasil diunduh', 'success');
+          } catch (err) {
+            toast(err.message || 'Gagal mengunduh bukti', 'danger');
+          }
+        },
         pdf: () => {
           const accSel = $('#f-account-filter'), cliSel = $('#f-client-filter');
           window.FIN_PDF.cashflow({

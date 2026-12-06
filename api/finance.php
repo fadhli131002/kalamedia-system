@@ -300,6 +300,88 @@ if ($action === 'export_csv') {
         $data);
 }
 
+if ($action === 'export_receipts') {
+    $rows = fin_fetch_rows($db, $_GET, 20000);
+    $files = [];
+    $usedNames = [];
+    $cleanPart = fn($s) => trim(preg_replace('/[^a-zA-Z0-9-]+/', '_', (string)$s), '_');
+
+    foreach ($rows as $r) {
+        $rf = basename((string)($r['receipt_file'] ?? ''));
+        if ($rf === '') continue;
+        $fullPath = UPLOAD_DIR . '/' . $rf;
+        if (!is_file($fullPath)) continue;
+
+        $ext = strtolower(pathinfo($rf, PATHINFO_EXTENSION)) ?: 'jpg';
+        $parts = array_filter([
+            $r['txn_date'],
+            $cleanPart($r['category'] ?: 'Umum'),
+            $cleanPart($r['client_name'] ?: ''),
+            intval(round(floatval($r['amount']))),
+            intval($r['id']),
+        ], fn($v) => $v !== '' && $v !== null);
+        $entryName = implode('_', $parts) . '.' . $ext;
+        if (isset($usedNames[$entryName])) {
+            $entryName = implode('_', $parts) . '_' . (++$usedNames[$entryName]) . '.' . $ext;
+        } else {
+            $usedNames[$entryName] = 1;
+        }
+        $files[] = ['path' => $fullPath, 'name' => $entryName];
+    }
+
+    if (empty($files)) {
+        fin_fail('Tidak ada file bukti transaksi yang ditemukan pada filter ini.');
+    }
+
+    $zipName = 'bukti_transaksi_' . date('Ymd_His') . '.zip';
+
+    if (class_exists('ZipArchive')) {
+        $tmp = tempnam(sys_get_temp_dir(), 'finzip_');
+        $zip = new ZipArchive();
+        if ($zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            @unlink($tmp);
+            fin_fail('Gagal membuat arsip ZIP.');
+        }
+        foreach ($files as $f) {
+            $zip->addFile($f['path'], $f['name']);
+        }
+        $zip->close();
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . $zipName . '"');
+        header('Content-Length: ' . filesize($tmp));
+        readfile($tmp);
+        @unlink($tmp);
+        exit;
+    }
+
+    // Pure-PHP ZIP fallback when ext-zip is unavailable
+    $cd = '';
+    $offset = 0;
+    $out = '';
+    foreach ($files as $f) {
+        $data = file_get_contents($f['path']);
+        $crc = crc32($data);
+        $len = strlen($data);
+        $zdata = function_exists('gzdeflate') ? gzdeflate($data, 6) : $data;
+        $comp = function_exists('gzdeflate') ? 8 : 0;
+        $zlen = strlen($zdata);
+        $fn = $f['name'];
+        $fnLen = strlen($fn);
+        $local = pack('VvvvvvVVVvv', 0x04034b50, 20, 0, $comp, 0, 0, $crc, $zlen, $len, $fnLen, 0) . $fn . $zdata;
+        $cd .= pack('VvvvvvvVVVvvvvvVV', 0x02014b50, 20, 20, 0, $comp, 0, 0, $crc, $zlen, $len, $fnLen, 0, 0, 0, 0, 0, $offset) . $fn;
+        $offset += strlen($local);
+        $out .= $local;
+    }
+    $cnt = count($files);
+    $eocd = pack('VvvvvVVv', 0x06054b50, 0, 0, $cnt, $cnt, strlen($cd), $offset, 0);
+    $blob = $out . $cd . $eocd;
+    header('Content-Type: application/zip');
+    header('Content-Disposition: attachment; filename="' . $zipName . '"');
+    header('Content-Length: ' . strlen($blob));
+    echo $blob;
+    exit;
+}
+
 /* ---------------- SPT BULANAN ---------------- */
 
 function fin_spt_data(PDO $db, int $year): array {

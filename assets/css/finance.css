@@ -461,3 +461,5 @@ html[data-theme="dark"] .fin-range-pop { --fin-band: rgba(93,118,245,.20); }
 .fin-pdf-rcpt-img { max-width: 100%; max-height: 360px; width: auto; height: auto; object-fit: contain; border-radius: 6px; border: 1px solid #F1F5F9; display: inline-block; }
 .fin-pdf-rcpt-file { padding: 18px 12px; border: 1px dashed #CBD5E1; border-radius: 8px; background: #F8FAFC; color: #475569; font-size: 10.5px; }
 .fin-pdf-rcpt-file small { color: #64748B; font-size: 9.5px; }
+
+.fin-exp-sep { height: 1px; background: var(--border-color); margin: 3px 6px; }

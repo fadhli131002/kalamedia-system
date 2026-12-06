@@ -62,7 +62,7 @@
   const state = {
     accounts: [],
     view: 'list',
-    f: { account_id: 0, preset: 'all', from: '', to: '', client_id: 0, category: '', direction: '' },
+    f: { account_id: 0, preset: 'all', from: '', to: '', client_id: 0, categories: [], direction: '' },
     data: null,
     newId: 0,
     dir: 'out',
@@ -264,7 +264,7 @@
     if (f.from) p.from = f.from;
     if (f.to) p.to = f.to;
     if (f.client_id) p.client_id = f.client_id;
-    if (f.category) p.category = f.category;
+    if (f.categories && f.categories.length) p.categories = JSON.stringify(f.categories);
     if (f.direction) p.direction = f.direction;
     return p;
   }
@@ -621,14 +621,14 @@
   function syncFilterInputs() {
     updateRangeLabel();
     $('#f-client-filter').value = String(state.f.client_id);
-    $('#f-category-filter').value = state.f.category;
+    syncCategoryFilter();
     $('#f-account-filter').value = String(state.f.account_id);
   }
 
   function bindFilters() {
     $('#f-account-filter').addEventListener('change', (e) => { state.f.account_id = Number(e.target.value); load(); });
     $('#f-client-filter').addEventListener('change', (e) => { state.f.client_id = Number(e.target.value); load(); });
-    $('#f-category-filter').addEventListener('change', (e) => { state.f.category = e.target.value; load(); });
+    bindCategoryFilter();
     $('#f-dir-filter').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       $$('#f-dir-filter button').forEach((x) => x.classList.toggle('active', x === b));
@@ -652,7 +652,7 @@
             periodSlug: (state.f.from && state.f.to) ? (state.f.from + '_' + state.f.to) : 'semua',
             accountLabel: accSel && accSel.selectedOptions[0] ? accSel.selectedOptions[0].textContent : 'Semua rekening',
             clientLabel: state.f.client_id ? (cliSel && cliSel.selectedOptions[0] ? cliSel.selectedOptions[0].textContent : '') : '',
-            categoryLabel: state.f.category || '',
+            categoryLabel: state.f.categories.length ? state.f.categories.join(', ') : '',
             dirLabel: state.f.direction === 'in' ? 'Masuk saja' : state.f.direction === 'out' ? 'Keluar saja' : '',
           });
         },
@@ -706,14 +706,78 @@
     $('#f-account-filter').value = String(state.f.account_id);
   }
 
-  function syncCategoryFilter() {
-    const sel = $('#f-category-filter');
-    if (!sel) return;
+  function updateCategoryLabel() {
+    const lbl = $('#catf-label'), btn = $('#catf-btn');
+    if (!lbl || !btn) return;
+    const sel = state.f.categories;
+    if (!sel.length) lbl.textContent = 'Semua kategori';
+    else if (sel.length === 1) lbl.textContent = sel[0];
+    else lbl.textContent = sel.length + ' kategori';
+    btn.classList.toggle('has-val', sel.length > 0);
+  }
+
+  function renderCategoryPop() {
+    const pop = $('#catf-pop');
+    if (!pop) return;
     const all = (CFG.categories && CFG.categories.all) || [];
-    const cur = state.f.category;
-    sel.innerHTML = '<option value="">Semua kategori</option>' + all.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    if (cur && !all.includes(cur)) state.f.category = '';
-    sel.value = state.f.category;
+    const selected = state.f.categories;
+    if (!all.length) {
+      pop.innerHTML = '<div class="fin-catf-empty">Belum ada kategori</div>';
+      return;
+    }
+    const chkSvg = ico('<polyline points="20 6 9 17 4 12"/>', 12, 3);
+    const items = all.map((c) => {
+      const on = selected.includes(c);
+      return `<button type="button" class="fin-catf-item${on ? ' on' : ''}" data-cat="${esc(c)}" role="checkbox" aria-checked="${on ? 'true' : 'false'}">
+        <span class="fin-chk">${chkSvg}</span>
+        <span class="fin-catf-name">${esc(c)}</span>
+      </button>`;
+    }).join('');
+    pop.innerHTML = `<div class="fin-catf-head">
+        <span>Pilih kategori</span>
+        ${selected.length ? '<button type="button" class="fin-catf-reset" data-cat-reset>Reset</button>' : ''}
+      </div>
+      <div class="fin-catf-list">${items}</div>`;
+  }
+
+  function syncCategoryFilter() {
+    const all = (CFG.categories && CFG.categories.all) || [];
+    state.f.categories = state.f.categories.filter((c) => all.includes(c));
+    updateCategoryLabel();
+    if ($('#catf-pop') && $('#catf-pop').classList.contains('open')) renderCategoryPop();
+  }
+
+  function bindCategoryFilter() {
+    const wrap = $('#fin-cat-filter'), btn = $('#catf-btn'), pop = $('#catf-pop');
+    if (!wrap || !btn || !pop) return;
+    const close = () => { pop.classList.remove('open'); btn.classList.remove('active'); };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = !pop.classList.contains('open');
+      if (open) renderCategoryPop();
+      pop.classList.toggle('open', open);
+      btn.classList.toggle('active', open);
+    });
+    document.addEventListener('mousedown', (e) => { if (pop.classList.contains('open') && !wrap.contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop.classList.contains('open')) close(); });
+    pop.addEventListener('click', (e) => {
+      if (e.target.closest('[data-cat-reset]')) {
+        state.f.categories = [];
+        updateCategoryLabel();
+        renderCategoryPop();
+        load();
+        return;
+      }
+      const item = e.target.closest('[data-cat]');
+      if (!item) return;
+      const cat = item.dataset.cat;
+      const idx = state.f.categories.indexOf(cat);
+      if (idx >= 0) state.f.categories.splice(idx, 1);
+      else state.f.categories.push(cat);
+      updateCategoryLabel();
+      renderCategoryPop();
+      load();
+    });
   }
 
   function renderCats() {

@@ -44,8 +44,22 @@ function fin_where(array $src): array {
     $cid = intval($src['client_id'] ?? 0);
     if ($cid > 0) { $where[] = "t.client_id = ?"; $params[] = $cid; }
     elseif ($cid === -1) { $where[] = "(t.client_id IS NULL OR t.client_id = 0)"; }
-    $cat = trim((string)($src['category'] ?? ''));
-    if ($cat !== '') { $where[] = "t.category = ?"; $params[] = $cat; }
+    $cats = $src['categories'] ?? null;
+    if (is_string($cats) && $cats !== '') {
+        $decoded = json_decode($cats, true);
+        $cats = is_array($decoded) ? $decoded : array_map('trim', explode(',', $cats));
+    }
+    if (is_array($cats)) {
+        $cats = array_values(array_unique(array_filter(array_map('trim', $cats), fn($c) => $c !== '')));
+        if (!empty($cats)) {
+            $ph = implode(',', array_fill(0, count($cats), '?'));
+            $where[] = "TRIM(t.category) IN ($ph)";
+            foreach ($cats as $c) $params[] = $c;
+        }
+    } else {
+        $cat = trim((string)($src['category'] ?? ''));
+        if ($cat !== '') { $where[] = "TRIM(t.category) = ?"; $params[] = $cat; }
+    }
     $dir = $src['direction'] ?? '';
     if ($dir === 'in' || $dir === 'out') { $where[] = "t.direction = ?"; $params[] = $dir; }
     return [implode(' AND ', $where), $params];

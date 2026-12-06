@@ -38,12 +38,13 @@ $svg = fn($d, $s = 18, $sw = 2) => '<svg width="' . $s . '" height="' . $s . '" 
                 <option value="<?= intval($c['id']) ?>"><?= htmlspecialchars($c['name']) ?></option>
               <?php endforeach; ?>
             </select>
-            <select id="f-category-filter" class="fin-field" title="Kategori">
-              <option value="">Semua kategori</option>
-              <?php foreach ($cats['all'] as $cat): ?>
-                <option value="<?= htmlspecialchars($cat) ?>"><?= htmlspecialchars($cat) ?></option>
-              <?php endforeach; ?>
-            </select>
+            <div class="fin-catf" id="fin-cat-filter">
+              <button type="button" class="fin-field fin-catf-btn" id="catf-btn" title="Filter Kategori">
+                <span id="catf-label">Semua kategori</span>
+                <?= $svg('<polyline points="6 9 12 15 18 9"/>', 13, 2.4) ?>
+              </button>
+              <div class="fin-catf-pop" id="catf-pop"></div>
+            </div>
             <div class="fin-seg" id="f-dir-filter" title="Tipe">
               <button type="button" data-v="" class="active" title="Semua">Semua</button>
               <button type="button" data-v="in" class="is-in" title="Masuk"><?= $svg('<line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>', 15, 2.4) ?></button>
@@ -235,5 +236,5 @@ $svg = fn($d, $s = 18, $sw = 2) => '<svg width="' . $s . '" height="' . $s . '" 
           </div>
 
 <script>window.FIN_CFG = <?= json_encode($finCfg, JSON_UNESCAPED_UNICODE) ?>;</script>
-<script src="assets/js/finance.js?v=9"></script>
+<script src="assets/js/finance.js?v=10"></script>
 <?php require BASE_PATH . '/includes/finance_bottom.php'; ?>
